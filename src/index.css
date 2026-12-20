@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Nunito", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-navy: #14214A;
+  --color-navy-dark: #0A1230;
+  --color-navy-light: #1F3270;
+  --color-success: #58CC02;
+  --color-success-dark: #46A302;
+  --color-sky: #1CB0F6;
+  --color-sky-dark: #1899D6;
+  --color-gold: #FFC800;
+  --color-gold-dark: #E5A400;
+  --color-coral: #FF4B4B;
+  --color-coral-dark: #EA2B2B;
+  --color-orange: #FF9600;
+  --color-purple: #CE82FF;
+  --color-bg: #F7F9FC;
+  --color-line: #E5E5E5;
+  --color-ink: #3C3C3C;
+}
+
+body { @apply bg-bg text-ink font-sans; }
+
+@layer components {
+  /* Botão 3D tátil: borda inferior que "afunda" no clique */
+  .btn { @apply whitespace-nowrap rounded-2xl border-b-4 px-4 py-2 font-display font-extrabold transition-all active:translate-y-0.5 active:border-b-2 disabled:opacity-50; }
+  .btn-navy { @apply bg-navy border-navy-dark text-white hover:bg-navy-light; }
+  .btn-sky { @apply bg-sky border-sky-dark text-white; }
+  .btn-ghost { @apply bg-white border-2 border-b-4 border-line text-ink; }
+  .card { @apply rounded-2xl border-2 border-line bg-white p-4; }
+}
+
+@keyframes pulse-check { 50% { background: rgb(255 75 75 / .8); } }
+.in-check { animation: pulse-check 1s infinite; background: rgb(255 75 75 / .45); }
+
+@keyframes toast-in { from { transform: translateY(-120%) scale(.9); opacity: 0; } }
+.toast-in { animation: toast-in .35s cubic-bezier(.2,1.4,.5,1); }
+@media (prefers-reduced-motion: reduce) { .toast-in, .in-check { animation: none; } }
