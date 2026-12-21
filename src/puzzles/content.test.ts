@@ -79,5 +79,15 @@ describe('aulas novas', () => {
         expect(new Chess(flipped).inCheck(), `${l.id}: ${s.fen}`).toBe(false)
       }
   })
-  it('10 aulas', () => expect(LESSONS).toHaveLength(10))
+  it('18 aulas em 2 trilhas, sem ids perdidos', () => {
+    expect(LESSONS).toHaveLength(18)
+    expect(LESSONS.every(Boolean)).toBe(true)
+  })
+  it.each([['armadilhas', 1], ['empate', 1], ['defensor', 2], ['sufocado', 1]] as const)('%s passo %i termina em mate', (id, i) => {
+    const s = step(id, i)
+    const g = new Chess(s.fen)
+    play(g, s.expect![0])
+    expect(g.isCheckmate()).toBe(true)
+  })
+  it('afogamento é empate', () => expect(new Chess(step('empate', 0).fen).isStalemate()).toBe(true))
 })

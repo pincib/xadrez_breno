@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { Board } from '../components/Board'
 import { Icon } from '../components/Icon'
 import { playSound } from '../game/sounds'
-import { LESSONS, matches, type Lesson } from '../lessons/lessons'
+import { LESSONS, TRACKS, matches, type Lesson } from '../lessons/lessons'
 import { record, useProgress } from '../progress/store'
 
 export function Lessons() {
@@ -24,25 +24,40 @@ export function Lessons() {
       <div className="h-3 overflow-hidden rounded-full bg-line">
         <div className="h-full rounded-full bg-purple transition-all" style={{ width: `${(doneCount / LESSONS.length) * 100}%` }} />
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {LESSONS.map((l, i) => {
-          const done = progress.lessons.includes(l.id)
-          const tasks = l.steps.filter((s) => s.expect).length
-          return (
-            <button key={l.id} type="button" onClick={() => setOpen(l)}
-              className="card flex items-start gap-4 border-b-4 text-left transition hover:border-purple">
-              <span className={`grid size-14 shrink-0 place-items-center rounded-2xl text-white ${done ? 'bg-success' : 'bg-purple'}`}>
-                <Icon name={done ? 'check' : l.icon} className="size-7" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-sm font-bold text-purple">Aula {i + 1} · {l.steps.length} passos · {tasks} exercícios</span>
-                <span className="block font-display text-lg font-extrabold leading-tight text-navy">{l.title}</span>
-                <span className="mt-1 block text-sm text-ink/70">{l.summary}</span>
-              </span>
-            </button>
-          )
-        })}
-      </div>
+      {TRACKS.map((t) => {
+        const list = LESSONS.filter((l) => l.track === t.id)
+        return (
+          <section key={t.id} className="flex flex-col gap-3">
+            <div>
+              <h2 className="font-display text-2xl font-extrabold text-navy">{t.title}</h2>
+              <p className="text-ink/70">{t.summary} {list.filter((l) => progress.lessons.includes(l.id)).length}/{list.length} concluídas.</p>
+            </div>
+            <ol className="flex flex-col gap-3 border-l-4 border-line pl-4">
+              {list.map((l, i) => {
+                const done = progress.lessons.includes(l.id)
+                // trilha: libera a aula quando a anterior da mesma trilha foi concluída
+                const locked = !done && i > 0 && !progress.lessons.includes(list[i - 1].id)
+                const tasks = l.steps.filter((s) => s.expect).length
+                return (
+                  <li key={l.id}>
+                    <button type="button" onClick={() => setOpen(l)} disabled={locked}
+                      className="card flex w-full items-start gap-4 border-b-4 text-left transition hover:border-purple disabled:opacity-50 disabled:hover:border-line">
+                      <span className={`grid size-14 shrink-0 place-items-center rounded-2xl text-white ${done ? 'bg-success' : locked ? 'bg-ink/40' : 'bg-purple'}`}>
+                        <Icon name={done ? 'check' : locked ? 'lock' : l.icon} className="size-7" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-bold text-purple">Etapa {i + 1} · {l.steps.length} passos · {tasks} exercícios{locked && ' · conclua a anterior'}</span>
+                        <span className="block font-display text-lg font-extrabold leading-tight text-navy">{l.title}</span>
+                        <span className="mt-1 block text-sm text-ink/70">{l.summary}</span>
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ol>
+          </section>
+        )
+      })}
     </div>
   )
 }
