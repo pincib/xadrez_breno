@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><ellipse cx="50" cy="90" rx="26" ry="6" fill="#1B2A5C" stroke="#0A1230" stroke-width="3" stroke-linejoin="round"/><path d="M26 90 Q28 80 36 77 H64 Q72 80 74 90Z" fill="#1B2A5C" stroke="#0A1230" stroke-width="3" stroke-linejoin="round"/><rect x="30" y="76" width="40" height="5" rx="2.5" fill="#FFA83A" stroke="#0A1230" stroke-width="2"/><path d="M36 77 L32 34 L42 50 L50 26 L58 50 L68 34 L64 77Z" fill="#1B2A5C" stroke="#0A1230" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="31" r="4.5" fill="#FFA83A" stroke="#0A1230" stroke-width="2"/><circle cx="42" cy="24" r="4.5" fill="#FFA83A" stroke="#0A1230" stroke-width="2"/><circle cx="50" cy="20" r="4.5" fill="#FFA83A" stroke="#0A1230" stroke-width="2"/><circle cx="58" cy="24" r="4.5" fill="#FFA83A" stroke="#0A1230" stroke-width="2"/><circle cx="68" cy="31" r="4.5" fill="#FFA83A" stroke="#0A1230" stroke-width="2"/><rect x="35" y="62" width="30" height="5" fill="#FFA83A" stroke="#0A1230" stroke-width="2"/><path d="M40 70 V58" stroke="#5B7FD0" stroke-width="3" stroke-linecap="round" opacity=".55"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs><linearGradient id="v" x1="0" x2="1"><stop offset="0" stop-color="#3A4F8F"/><stop offset=".55" stop-color="#1B2A5C"/><stop offset="1" stop-color="#0F1A3E"/></linearGradient>
+<style>svg{--ink:#0A1230;--gold:#FFA83A}.f{fill:url(#v);stroke:#0A1230;stroke-width:3;stroke-linejoin:round}.g{fill:#FFA83A;stroke:#0A1230;stroke-width:2;stroke-linejoin:round}.s{fill:none;stroke:#8FA8E8;stroke-width:3;stroke-linecap:round;opacity:.6}</style></defs>
+<ellipse cx="50" cy="93" rx="30" ry="4" fill="#000" opacity=".18"/>
+<path d="M22 90 Q22 82 32 80 H68 Q78 82 78 90 Q50 95 22 90Z" class="f"/>
+<rect x="28" y="75" width="44" height="6" rx="3" class="g"/>
+<path d="M34 76 Q38 60 40 50 H60 Q62 60 66 76Z" class="f"/>
+<path d="M30 50 L26 22 L38 36 L44 16 L50 32 L56 16 L62 36 L74 22 L70 50Z" class="f"/>
+<rect x="32" y="48" width="36" height="6" rx="3" class="g"/>
+<g class="g"><circle cx="26" cy="20" r="4"/><circle cx="44" cy="14" r="4"/><circle cx="56" cy="14" r="4"/><circle cx="74" cy="20" r="4"/></g>
+<path d="M40 70 V60" class="s"/>
+</svg>

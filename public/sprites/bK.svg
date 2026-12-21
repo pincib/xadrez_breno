@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><ellipse cx="50" cy="90" rx="26" ry="6" fill="#1B2A5C" stroke="#0A1230" stroke-width="3" stroke-linejoin="round"/><path d="M26 90 Q28 80 36 77 H64 Q72 80 74 90Z" fill="#1B2A5C" stroke="#0A1230" stroke-width="3" stroke-linejoin="round"/><rect x="30" y="76" width="40" height="5" rx="2.5" fill="#FFA83A" stroke="#0A1230" stroke-width="2"/><path d="M36 77 L34 46 Q50 36 66 46 L64 77Z" fill="#1B2A5C" stroke="#0A1230" stroke-width="3" stroke-linejoin="round"/><path d="M50 36 V12 M42 20 H58" stroke="#0A1230" stroke-width="7" stroke-linecap="round"/><path d="M50 36 V12 M42 20 H58" stroke="#FFA83A" stroke-width="3.5" stroke-linecap="round"/><rect x="34" y="52" width="32" height="6" fill="#FFA83A" stroke="#0A1230" stroke-width="2"/><path d="M40 70 V58" stroke="#5B7FD0" stroke-width="3" stroke-linecap="round" opacity=".55"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs><linearGradient id="v" x1="0" x2="1"><stop offset="0" stop-color="#3A4F8F"/><stop offset=".55" stop-color="#1B2A5C"/><stop offset="1" stop-color="#0F1A3E"/></linearGradient>
+<style>svg{--ink:#0A1230;--gold:#FFA83A}.f{fill:url(#v);stroke:#0A1230;stroke-width:3;stroke-linejoin:round}.g{fill:#FFA83A;stroke:#0A1230;stroke-width:2;stroke-linejoin:round}.s{fill:none;stroke:#8FA8E8;stroke-width:3;stroke-linecap:round;opacity:.6}</style></defs>
+<ellipse cx="50" cy="93" rx="30" ry="4" fill="#000" opacity=".18"/>
+<path d="M22 90 Q22 82 32 80 H68 Q78 82 78 90 Q50 95 22 90Z" class="f"/>
+<rect x="28" y="75" width="44" height="6" rx="3" class="g"/>
+<path d="M34 76 Q37 60 39 50 H61 Q63 60 66 76Z" class="f"/>
+<path d="M30 50 Q24 32 38 30 Q46 30 50 38 Q54 30 62 30 Q76 32 70 50Z" class="f"/>
+<rect x="32" y="48" width="36" height="6" rx="3" class="g"/>
+<path d="M50 34 V10 M42 18 H58" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/>
+<path d="M50 34 V10 M42 18 H58" stroke="var(--gold)" stroke-width="4" stroke-linecap="round"/>
+<path d="M40 70 V60 M35 44 Q34 38 38 35" class="s"/>
+</svg>
