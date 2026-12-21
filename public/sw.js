@@ -8,11 +8,12 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url)
   if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')) return
   const save = (res) => {
-    if (res.ok) caches.open(CACHE).then((c) => c.put(e.request, res.clone()))
+    // clona já: depois que o navegador lê o corpo, clone() lança 'body already used'
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)) }
     return res
   }
   if (e.request.mode === 'navigate') {
-    e.respondWith(fetch(e.request).then(save).catch(() => caches.match(e.request).then((r) => r || caches.match('/'))))
+    e.respondWith(fetch(e.request).then(save).catch(() => caches.match(e.request).then((r) => r || caches.match('/')).then((r) => r || Response.error())))
   } else {
     e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).then(save)))
   }
