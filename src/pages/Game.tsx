@@ -5,7 +5,7 @@ import { Board, type Arrow } from '../components/Board'
 import { ClsBadge, CLS_STYLE, CoachSections } from '../components/CoachPanel'
 import { Icon } from '../components/Icon'
 import { analyze, judgeMove, type Feedback } from '../engine/analysis'
-import { BOT_LEVELS, botMove } from '../engine/bot'
+import { BOT_LEVELS, botMove, pickMove } from '../engine/bot'
 import { getEngine } from '../engine/engine'
 import { material, openingName } from '../game/info'
 import { playSound } from '../game/sounds'
@@ -44,8 +44,9 @@ function readPref(key: string, def: boolean) {
 }
 
 export function Game({ onFinish, onReview }: { onFinish?: (r: GameResult) => void; onReview?: (pgn: string, playerColor: 'w' | 'b') => void }) {
-  const game = useRef(new Chess()).current
+  const [game] = useState(() => new Chess())
   const gen = useRef(0) // invalida respostas assíncronas antigas após voltar/reiniciar
+  const epoch = useRef(0) // só newGame/undo o incrementam (gen também sobe a cada lance)
   const [, rerender] = useState(0)
   const refresh = () => rerender((n) => n + 1)
 
@@ -65,6 +66,7 @@ export function Game({ onFinish, onReview }: { onFinish?: (r: GameResult) => voi
   const [resigned, setResigned] = useState(false)
   const [coachOpen, setCoachOpen] = useState(() => readPref('xm.coachOpen', true))
 
+  const fen = game.fen()
   const history = game.history({ verbose: true })
   const over = game.isGameOver() || resigned
   const botTurn = mode === 'bot' && game.turn() !== player
@@ -79,12 +81,13 @@ export function Game({ onFinish, onReview }: { onFinish?: (r: GameResult) => voi
     finished.current = true
     const result = resigned ? (player === 'w' ? '0-1' : '1-0') : game.isCheckmate() ? (game.turn() === 'w' ? '0-1' : '1-0') : '1/2-1/2'
     onFinish?.({ mode, result, pgn: game.pgn(), playerColor: player, botLevel: mode === 'bot' ? level.id : undefined, feedbacks, mate: game.isCheckmate(), moves: game.history().length })
-  })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só no instante em que a partida termina
+  }, [over])
 
   // Avaliação da posição atual + lance do bot quando for a vez dele.
   useEffect(() => {
-    const g = gen.current, fen = game.fen()
-    if (mode === 'bot' || tutorOn) analyze(fen).then((a) => g === gen.current && setEvalCp(a.cp))
+    const g = gen.current
+    if (mode === 'bot' || tutorOn) analyze(fen).then((a) => g === gen.current && setEvalCp((c) => (c === a.cp ? c : a.cp)))
     if (!botTurn || over || botFor.current === `${g}:${fen}`) return
     botFor.current = `${g}:${fen}`
     setThinking(true)
@@ -92,8 +95,15 @@ export function Game({ onFinish, onReview }: { onFinish?: (r: GameResult) => voi
       if (g !== gen.current) return
       setThinking(false)
       applyMove(uci.slice(0, 2) as Square, uci.slice(2, 4) as Square, uci[4] as PieceSymbol | undefined, false)
+    }).catch(() => {
+      setThinking(false)
+      if (g !== gen.current) return
+      const uci = pickMove(fen, level, []) // motor falhou: lance legal aleatório
+      applyMove(uci.slice(0, 2) as Square, uci.slice(2, 4) as Square, uci[4] as PieceSymbol | undefined, false)
     })
-  }) // roda a cada render; analyze() tem cache e o bot só age na vez dele
+    // thinking: newGame/undo o zeram e precisam religar o bot na mesma posição; applyMove só usa refs/setters no caminho do bot
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fen, botTurn, over, level, mode, tutorOn, thinking])
 
   function applyMove(from: Square, to: Square, promotion: PieceSymbol | undefined, byHuman: boolean) {
     const fenBefore = game.fen()
@@ -102,10 +112,11 @@ export function Game({ onFinish, onReview }: { onFinish?: (r: GameResult) => voi
     setArrows([])
     gen.current++
     refresh()
-    const g = gen.current, idx = history.length
+    const g = gen.current, ep = epoch.current, idx = history.length
     if (byHuman && tutorOn) {
       setFeedback({ text: 'Analisando seu lance…' })
       judgeMove(fenBefore, m, game.fen()).then((f) => {
+        if (ep !== epoch.current) return // Voltar/Nova partida: resultado obsoleto
         setFeedbacks((arr) => Object.assign([...arr], { [idx]: f.cls }))
         if (g === gen.current || (mode === 'bot' && g + 1 >= gen.current)) setFeedback(f)
       })
@@ -115,6 +126,7 @@ export function Game({ onFinish, onReview }: { onFinish?: (r: GameResult) => voi
   function newGame() {
     game.reset()
     gen.current++
+    epoch.current++
     finished.current = false
     setLevel(pickLevel)
     setResigned(false)
@@ -131,6 +143,7 @@ export function Game({ onFinish, onReview }: { onFinish?: (r: GameResult) => voi
     game.undo()
     if (mode === 'bot' && game.turn() !== player) game.undo() // desfaz o lance do bot e o seu
     gen.current++
+    epoch.current++
     setThinking(false)
     setArrows([])
     setFeedback(null)

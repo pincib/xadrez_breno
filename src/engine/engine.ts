@@ -9,6 +9,7 @@ export class Engine {
   private listener: ((line: string) => void) | null = null
   private finish: ((lines: Line[]) => void) | null = null
   private dead = false
+  private gen = 0
 
   private port: Port
 
@@ -20,13 +21,20 @@ export class Engine {
 
   /** Busca com as opções dadas; as chamadas são enfileiradas (o motor só faz uma por vez). */
   search(fen: string, o: SearchOpts): Promise<Line[]> {
-    const job = this.queue.then(() => this.run(fen, o))
+    const g = this.gen
+    const job = this.queue.then(() => this.run(fen, o, g))
     this.queue = job.catch(() => {})
     return job
   }
 
-  private run(fen: string, o: SearchOpts): Promise<Line[]> {
-    if (this.dead) return Promise.resolve([])
+  /** Cancela a busca atual e as pendentes: todas resolvem com [] (a atual ao chegar o bestmove do 'stop'). */
+  cancel() {
+    this.gen++
+    this.port.send('stop')
+  }
+
+  private run(fen: string, o: SearchOpts, g: number): Promise<Line[]> {
+    if (this.dead || g !== this.gen) return Promise.resolve([])
     const multi = o.multiPv ?? 1
     const lines: Line[] = []
     return new Promise((resolve) => {
@@ -40,7 +48,7 @@ export class Engine {
           this.listener = null
           const best = l.split(' ')[1]
           if (!lines.length && best && best !== '(none)') lines.push({ move: best, score: { cp: 0 }, pv: [best] })
-          resolve(lines.filter(Boolean))
+          resolve(g !== this.gen ? [] : lines.filter(Boolean))
           return
         }
         const m = l.match(/^info .*?\bmultipv (\d+) .*?\bscore (cp|mate) (-?\d+).*?\bpv (.+)$/)

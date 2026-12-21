@@ -38,7 +38,8 @@ export async function sync() {
   const { data: { user } } = await sb.auth.getUser()
   if (!user) throw new Error('Faça login primeiro.')
 
-  const merged = mergeProgress(getProgress(), await pull(sb, user.id))
+  const before = getProgress()
+  const merged = mergeProgress(before, await pull(sb, user.id))
   const theme = (id: string) => PUZZLES.find((p) => p.id === id)?.theme ?? null
   const now = new Date().toISOString()
   const none = { error: null }
@@ -55,5 +56,8 @@ export async function sync() {
   ])
   for (const r of results) if (r.error) throw r.error
   // shortcut: dois aparelhos sincronizando no mesmo instante podem perder XP de um deles; resolver com uma função RPC atômica se virar problema.
-  setProgress({ ...merged, games: merged.games.map((g) => ({ ...g, synced: true })) })
+  // Relê o progresso atual: o jogador pode ter jogado durante a rede. Só o ganho desde `before` entra de novo.
+  const sent = new Set(merged.games.map((g) => g.id))
+  const final = mergeProgress({ ...getProgress(), cloudBase: before.xp }, merged)
+  setProgress({ ...final, cloudBase: merged.xp, games: final.games.map((g) => (sent.has(g.id) ? { ...g, synced: true } : g)) })
 }

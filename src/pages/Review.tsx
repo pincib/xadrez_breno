@@ -4,6 +4,7 @@ import { Board } from '../components/Board'
 import { ClsBadge, CoachSections } from '../components/CoachPanel'
 import { Icon } from '../components/Icon'
 import { analyze, judgeMove, type Feedback } from '../engine/analysis'
+import { getEngine } from '../engine/engine'
 import { GOOD, LABEL, pt, type Classification } from '../tutor/tutor'
 
 type Row = { move: Move; fb: Feedback; cpAfter: number }
@@ -11,12 +12,16 @@ const COLORS: Record<Classification, string> = {
   Brilhante: '#1CB0F6', Grande: '#1CB0F6', Livro: '#4B4B6B', Ótimo: '#58CC02', Bom: '#58CC02', Imprecisão: '#FF9600', Erro: '#FF9600', Capivara: '#FF4B4B',
 }
 
-export function Review({ pgn, playerColor, onExit }: { pgn: string; playerColor: 'w' | 'b'; onExit: () => void }) {
-  const moves = useMemo(() => {
-    const g = new Chess()
-    g.loadPgn(pgn)
-    return g.history({ verbose: true })
+export function Review(props: { pgn: string; playerColor: 'w' | 'b'; onExit: () => void }) {
+  const { pgn, playerColor, onExit } = props
+  const parsed = useMemo(() => {
+    try {
+      const g = new Chess()
+      g.loadPgn(pgn)
+      return g.history({ verbose: true })
+    } catch { return null } // PGN corrompido
   }, [pgn])
+  const moves = useMemo(() => parsed ?? [], [parsed])
   const [rows, setRows] = useState<Row[]>([])
   const [sel, setSel] = useState(-1)
   const [open, setOpen] = useState(true)
@@ -30,17 +35,17 @@ export function Review({ pgn, playerColor, onExit }: { pgn: string; playerColor:
         const cpAfter = (await analyze(m.after, 16)).cp
         if (!alive) return
         out.push({ move: m, fb, cpAfter })
-        setRows([...out])
+        if (out.length % 4 === 0 || out.length === moves.length) setRows([...out]) // em lote: menos re-renders
       }
     })()
-    return () => { alive = false }
+    return () => { alive = false; getEngine().cancel() }
   }, [moves])
 
   const mine = rows.filter((r) => r.move.color === playerColor && r.fb.cls)
   const count = (c: Classification[]) => mine.filter((r) => c.includes(r.fb.cls!)).length
   // shortcut: média simples das precisões por lance; o Lichess também pondera por volatilidade
   const accuracy = mine.length ? Math.round(mine.reduce((s, r) => s + (r.fb.acc ?? 0), 0) / mine.length) : 0
-  const loading = rows.length < moves.length
+  const loading = !!parsed && rows.length < moves.length
 
   const current = sel >= 0 ? rows[sel] : undefined
   const game = useMemo(() => new Chess(current ? current.move.after : new Chess().fen()), [current])
@@ -76,6 +81,7 @@ export function Review({ pgn, playerColor, onExit }: { pgn: string; playerColor:
           <Stat label="Erros" value={count(['Erro'])} color="text-orange" />
           <Stat label="Lances" value={moves.length} color="text-ink" />
         </div>
+        {!parsed && <p className="text-sm font-bold text-red-600">Não foi possível ler esta partida (PGN inválido).</p>}
         {loading && <p className="text-sm text-ink/60">Analisando lance {rows.length + 1} de {moves.length}…</p>}
 
         <svg viewBox={`0 0 ${W} ${H}`} className="card w-full p-1" role="img" aria-label="Gráfico da vantagem lance a lance (acima: Brancas melhor)">

@@ -25,7 +25,7 @@ export const moveAccuracy = (drop: number) => Math.max(0, Math.min(100, 103.1668
  */
 export function classify(bestCp: number, playedCp: number, isBest: boolean, sacrifice = false, onlyMove = false): Classification {
   const drop = Math.max(0, winPct(bestCp) - winPct(playedCp))
-  if (isBest || drop <= 1) return isBest && sacrifice && playedCp > -50 ? 'Brilhante' : isBest && onlyMove ? 'Grande' : 'Ótimo'
+  if (isBest || drop <= 2) return isBest && sacrifice && playedCp > -50 ? 'Brilhante' : isBest && onlyMove ? 'Grande' : 'Ótimo'
   if (drop < 5) return 'Bom'
   if (drop < 10) return 'Imprecisão'
   if (drop < 20) return 'Erro'

@@ -57,7 +57,8 @@ export function bookName(fen: string): string | null {
   if (!book) {
     book = new Map()
     const ends = new Set<string>()
-    for (const [moves, name] of OPENINGS) {
+    // Dh5 cedo tem nome, mas não é teoria recomendável: não ganha selo de "livro"
+    for (const [moves, name] of OPENINGS.filter(([mv]) => !mv.includes('Qh5'))) {
       const g = new Chess()
       const sans = moves.split(' ')
       sans.forEach((san, i) => {

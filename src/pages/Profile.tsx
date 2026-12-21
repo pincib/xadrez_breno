@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { askNvidia, DEFAULT_MODEL, getNvidiaConfig, saveNvidiaConfig } from '../ai/nvidia'
-import { Account } from '../cloud/Account'
 import { isSoundOn, setSoundOn } from '../game/sounds'
 import { BadgeMedal } from '../components/BadgeMedal'
 import { Icon } from '../components/Icon'
 import { BADGES, currentStreak, dayKey, levelInfo, st } from '../progress/rules'
 import { useProgress } from '../progress/store'
+
+const Account = lazy(() => import('../cloud/Account').then((m) => ({ default: m.Account })))
 
 export function Profile({ onReview }: { onReview: (pgn: string, color: 'w' | 'b') => void }) {
   const p = useProgress()
@@ -76,7 +77,7 @@ export function Profile({ onReview }: { onReview: (pgn: string, color: 'w' | 'b'
           Efeitos sonoros
         </label>
         <AiSettings />
-        <Account />
+        <Suspense fallback={null}><Account /></Suspense>
       </section>
     </div>
   )

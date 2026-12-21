@@ -1,15 +1,17 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { BadgeMedal } from './components/BadgeMedal'
 import { Icon, type IconName } from './components/Icon'
-import { Game, type GameResult } from './pages/Game'
+import type { GameResult } from './pages/Game'
 import { Home } from './pages/Home'
-import { Lessons } from './pages/Lessons'
-import { Profile } from './pages/Profile'
-import { Puzzles } from './pages/Puzzles'
-import { Review } from './pages/Review'
 import { BADGES, currentStreak, dayKey } from './progress/rules'
 import { onToast, record, useProgress, type Toast } from './progress/store'
 import { GOOD } from './tutor/tutor'
+
+const Game = lazy(() => import('./pages/Game').then((m) => ({ default: m.Game })))
+const Lessons = lazy(() => import('./pages/Lessons').then((m) => ({ default: m.Lessons })))
+const Profile = lazy(() => import('./pages/Profile').then((m) => ({ default: m.Profile })))
+const Puzzles = lazy(() => import('./pages/Puzzles').then((m) => ({ default: m.Puzzles })))
+const Review = lazy(() => import('./pages/Review').then((m) => ({ default: m.Review })))
 
 export type Page = 'Início' | 'Jogar' | 'Puzzles' | 'Aulas' | 'Perfil'
 const NAV: [Page, IconName][] = [['Início', 'home'], ['Jogar', 'pawn'], ['Puzzles', 'puzzle'], ['Aulas', 'book'], ['Perfil', 'user']]
@@ -62,6 +64,7 @@ export default function App() {
       </aside>
 
       <div className="min-w-0">
+        <Suspense fallback={<div className="p-6 font-display font-bold">Carregando…</div>}>
         {review ? <Review pgn={review.pgn} playerColor={review.color} onExit={() => setReview(null)} />
           : page === 'Início' ? <Home go={go} />
           : page === 'Puzzles' ? <Puzzles />
@@ -70,6 +73,7 @@ export default function App() {
           : null}
         {/* o jogo fica montado ao trocar de aba para não perder a partida em andamento */}
         <div hidden={!!review || page !== 'Jogar'}><Game onFinish={saveGame} onReview={openReview} /></div>
+        </Suspense>
       </div>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t-2 border-line bg-white py-1 lg:hidden">

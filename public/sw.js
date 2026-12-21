@@ -1,6 +1,7 @@
 // Offline: guarda tudo do próprio site (app, sprites, Stockfish) no primeiro uso.
 // Páginas: rede primeiro (pega versão nova); demais arquivos: cache primeiro.
-const CACHE = 'xm-v1'
+// Incrementar a cada deploy que mude o stockfish.
+const CACHE = 'xm-v2'
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()))
 self.addEventListener('fetch', (e) => {

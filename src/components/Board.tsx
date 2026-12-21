@@ -1,5 +1,5 @@
 import type { Chess, PieceSymbol, Square } from 'chess.js'
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 
 export type Arrow = { from: Square; to: Square; color: 'blue' | 'green' | 'red' }
 
@@ -23,7 +23,13 @@ const ARROW_COLORS = { blue: '#1CB0F6', green: '#58CC02', red: '#FF4B4B' }
 export function Board({ game, orientation, lastMove, arrows = [], disabled, onMove }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [selected, setSelected] = useState<Square | null>(null)
-  const [drag, setDrag] = useState<{ from: Square; x: number; y: number } | null>(null)
+  const [drag, setDrag] = useState<{ from: Square } | null>(null)
+  const dragImg = useRef<HTMLImageElement | null>(null)
+  const dragPos = useRef({ x: 0, y: 0 }) // posição do ponteiro sem re-render por frame
+  const moveDrag = (x: number, y: number) => {
+    dragPos.current = { x, y }
+    if (dragImg.current) dragImg.current.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`
+  }
   const [promo, setPromo] = useState<{ from: Square; to: Square } | null>(null)
 
   // linha/coluna na tela -> casa, respeitando a orientação
@@ -38,11 +44,14 @@ export function Board({ game, orientation, lastMove, arrows = [], disabled, onMo
     return { x: (MARGIN + (col + 0.5) * CELL) * 100, y: (MARGIN + (row + 0.5) * CELL) * 100 }
   }
 
-  const targets = selected ? game.moves({ square: selected, verbose: true }) : []
-  const targetSquares = new Set(targets.map((m) => m.to))
-  const checkSquare = game.inCheck()
+  const fen = game.fen() // game é mutável: o fen é a chave de cache
+  /* eslint-disable react-hooks/exhaustive-deps */
+  const targets = useMemo(() => (selected ? game.moves({ square: selected, verbose: true }) : []), [fen, selected])
+  const targetSquares = useMemo(() => new Set(targets.map((m) => m.to)), [targets])
+  const checkSquare = useMemo(() => game.inCheck()
     ? game.board().flat().find((p) => p?.type === 'k' && p.color === game.turn())?.square
-    : undefined
+    : undefined, [fen])
+  /* eslint-enable react-hooks/exhaustive-deps */
 
   function tryMove(to: Square) {
     const from = selected
@@ -77,7 +86,8 @@ export function Board({ game, orientation, lastMove, arrows = [], disabled, onMo
     e.currentTarget.setPointerCapture(e.pointerId)
     const { x, y } = pointFromEvent(e)
     setSelected(sq)
-    setDrag({ from: sq, x, y })
+    moveDrag(x, y)
+    setDrag({ from: sq })
   }
 
   function onPointerUp(e: React.PointerEvent) {
@@ -102,7 +112,6 @@ export function Board({ game, orientation, lastMove, arrows = [], disabled, onMo
           aria-label={label}
           onClick={(e) => e.detail === 0 && clickSquare(sq)} // só teclado; mouse/toque vão por pointer events
           onPointerDown={(e) => onPointerDown(e, sq)}
-          onPointerMove={(e) => drag && setDrag({ ...drag, ...pointFromEvent(e) })}
           onPointerUp={onPointerUp}
           className={`absolute touch-none outline-none focus-visible:ring-4 focus-visible:ring-sky focus-visible:z-10 ${
             sq === checkSquare ? 'in-check rounded-full' : ''
@@ -135,7 +144,8 @@ export function Board({ game, orientation, lastMove, arrows = [], disabled, onMo
   const dragPiece = drag && game.get(drag.from)
 
   return (
-    <div ref={ref} className="relative aspect-square w-full select-none">
+    <div ref={ref} className="relative aspect-square w-full select-none"
+      onPointerMove={(e) => { if (drag) { const { x, y } = pointFromEvent(e); moveDrag(x, y) } }}>
       <img src="/sprites/tabuleiro.svg" alt="" className="absolute inset-0 size-full" draggable={false} />
       {cells}
 
@@ -160,8 +170,9 @@ export function Board({ game, orientation, lastMove, arrows = [], disabled, onMo
         <img
           src={`/sprites/${dragPiece.color}${dragPiece.type.toUpperCase()}.svg`}
           alt=""
-          className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2"
-          style={{ left: drag.x, top: drag.y, width: pct(CELL * 1.15) }}
+          ref={(el) => { dragImg.current = el; if (el) moveDrag(dragPos.current.x, dragPos.current.y) }}
+          className="pointer-events-none absolute left-0 top-0 z-20"
+          style={{ width: pct(CELL * 1.15) }}
         />
       )}
 
