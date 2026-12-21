@@ -91,7 +91,8 @@ export function Game({ onFinish, onReview }: { onFinish?: (r: GameResult) => voi
     if (!botTurn || over || botFor.current === `${g}:${fen}`) return
     botFor.current = `${g}:${fen}`
     setThinking(true)
-    botMove(getEngine(), fen, level).then((uci) => {
+    // motor travado (fila presa) não pode congelar a partida: após 8s cai no lance de reserva
+    Promise.race([botMove(getEngine(), fen, level), new Promise<never>((_, no) => setTimeout(() => no(new Error('timeout')), 8000))]).then((uci) => {
       if (g !== gen.current) return
       setThinking(false)
       applyMove(uci.slice(0, 2) as Square, uci.slice(2, 4) as Square, uci[4] as PieceSymbol | undefined, false)
@@ -270,7 +271,7 @@ export function Game({ onFinish, onReview }: { onFinish?: (r: GameResult) => voi
           <button type="button" className="btn btn-sky inline-flex items-center justify-center gap-1" onClick={hint} disabled={over || botTurn}><Icon name="bulb" /> Dica</button>
           <button type="button" className="btn btn-ghost inline-flex items-center justify-center gap-1" disabled={!history.length || thinking} onClick={undo}><Icon name="undo" /> Voltar</button>
           <button type="button" className="btn btn-ghost inline-flex items-center justify-center gap-1" onClick={() => setFlipped((f) => !f)} disabled={mode === 'local' && autoFlip}><Icon name="flip" /> Girar</button>
-          {mode === 'bot' && <button type="button" className="btn btn-ghost inline-flex items-center justify-center gap-1" disabled={over} onClick={() => setResigned(true)}><Icon name="flag" /> Render-se</button>}
+          {mode === 'bot' && <button type="button" className="btn btn-ghost inline-flex items-center justify-center gap-1" disabled={over} onClick={() => { gen.current++; setThinking(false); setResigned(true) }}><Icon name="flag" /> Render-se</button>}
         </div>
 
         <div className="card flex flex-col gap-2">
