@@ -40,10 +40,18 @@ export function hangingPieces(g: Chess, color: Color) {
     if (!p || p.color !== color || p.type === 'k') continue
     const attackers = g.attackers(p.square, enemy)
     if (!attackers.length) continue
-    const cheapest = Math.min(...attackers.map((s) => VALUE[g.get(s)!.type]))
+    // rei só captura peça sem defesa: vale "infinito" como atacante
+    const cheapest = Math.min(...attackers.map((s) => VALUE[g.get(s)!.type] || 100))
     if (!g.attackers(p.square, color).length || cheapest < VALUE[p.type]) out.push({ square: p.square, type: p.type })
   }
   return out.sort((a, b) => VALUE[b.type] - VALUE[a.type])
+}
+
+/** Sacrifício: a peça que acabou de jogar (cavalo ou maior) fica pendurada e vale mais do que capturou. */
+export function isSacrifice(after: Chess, m: Move) {
+  const type = m.promotion ?? m.piece
+  return VALUE[type] >= 3 && VALUE[type] > (m.captured ? VALUE[m.captured] : 0)
+    && hangingPieces(after, m.color).some((h) => h.square === m.to)
 }
 
 /** Captura que ganha material: peça sem defesa ou mais valiosa que a atacante. */

@@ -2,7 +2,7 @@ import { Chess, type Move } from 'chess.js'
 import { bookName } from '../game/info'
 import { coach, cpText, lineText, type CoachReport } from '../tutor/coach'
 import { tactics } from '../tutor/tactics'
-import { classify, explain, GOOD, hangingPieces, LABEL, moveAccuracy, winPct, type Classification } from '../tutor/tutor'
+import { classify, explain, GOOD, hangingPieces, isSacrifice, LABEL, moveAccuracy, winPct, type Classification } from '../tutor/tutor'
 import { getEngine, whiteCp } from './engine'
 
 export type PvLine = { move: string; cp: number; pv: string[] } // cp do ponto de vista das Brancas
@@ -74,7 +74,7 @@ export async function judgeMove(fenBefore: string, m: Move, fenAfter: string, de
   const uci = m.from + m.to + (m.promotion ?? '')
   const mate = after.isCheckmate()
   const isBest = a.best === uci || mate
-  const sacrifice = isBest && hangingPieces(after, m.color).length > 0
+  const sacrifice = isBest && isSacrifice(after, m)
   // se o lance está no MultiPV, usa a nota da mesma busca: evita ruído de profundidade entre duas buscas
   const line = a.lines.find((l) => l.move === uci)
   const bestCp = a.cp * sign

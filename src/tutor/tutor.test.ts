@@ -1,6 +1,6 @@
 import { Chess } from 'chess.js'
 import { describe, expect, it } from 'vitest'
-import { pt, classify, winPct, moveAccuracy, explain, hangingPieces, hintText } from './tutor'
+import { pt, classify, winPct, moveAccuracy, explain, hangingPieces, hintText, isSacrifice } from './tutor'
 
 const mv = (fen: string, san: string) => new Chess(fen).move(san)
 
@@ -34,6 +34,20 @@ describe('heurísticas', () => {
     // dama branca em h5 atacada pelo cavalo f6, sem defesa
     const g = new Chess('rnbqkb1r/pppp1ppp/5n2/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR w KQkq - 2 3')
     expect(hangingPieces(g, 'w')[0]).toMatchObject({ square: 'h5', type: 'q' })
+  })
+  it('peça defendida encostada no rei não é pendurada', () => {
+    // torre preta d5 defendida pelo bispo f7, atacada só pelo rei branco e4
+    const g = new Chess('8/5b2/8/3r4/4K3/8/8/7k w - - 0 1')
+    expect(hangingPieces(g, 'b')).toEqual([])
+  })
+  it('sacrifício só quando a peça jogada fica pendurada', () => {
+    // Bxf7+: bispo capturado pelo rei sem defesa = sacrifício
+    const fen = 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4'
+    const g = new Chess(fen); const m = g.move('Bxf7+')
+    expect(isSacrifice(g, m)).toBe(true)
+    // lance calmo com um peão preto já pendurado em outro lugar não é sacrifício
+    const q = new Chess('rnbqkbnr/ppp2ppp/8/3pp3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3'); const m2 = q.move('Nc3')
+    expect(isSacrifice(q, m2)).toBe(false)
   })
   it('explica peça pendurada após lance ruim', () => {
     const fen = 'rnbqkb1r/pppp1ppp/5n2/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 2 3'

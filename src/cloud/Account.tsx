@@ -1,5 +1,7 @@
 import type { User } from '@supabase/supabase-js'
 import { useEffect, useState } from 'react'
+import { setProgress } from '../progress/store'
+import { EMPTY } from '../progress/rules'
 import { supabase, sync } from './sync'
 
 export function Account() {
@@ -46,6 +48,13 @@ export function Account() {
     if (kind === 'in') await sync()
   }
 
+  // envia o pendente e limpa o aparelho: outra conta não herda este progresso
+  async function signOut() {
+    await sync()
+    await supabase!.auth.signOut()
+    setProgress(EMPTY)
+  }
+
   return (
     <div className="card flex flex-col gap-2 text-sm">
       <p className="font-display text-base font-extrabold text-navy">Conta na nuvem</p>
@@ -54,7 +63,7 @@ export function Account() {
           <p>Conectado como <b>{user.email}</b>.</p>
           <div className="flex gap-2">
             <button type="button" className="btn btn-sky" disabled={busy} onClick={() => run(sync, 'Progresso sincronizado!')}>Sincronizar agora</button>
-            <button type="button" className="btn btn-ghost" onClick={() => supabase!.auth.signOut()}>Sair</button>
+            <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => run(signOut, 'Você saiu. Progresso salvo na conta.')}>Sair</button>
           </div>
         </>
       ) : (
